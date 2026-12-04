@@ -118,6 +118,7 @@ jobs:
         run: python res/update/generate_update_metadata.py check-key
 
   generate-sbom:
+    if: false
     needs: [validate-update-metadata-keys]
     runs-on: ubuntu-latest
 
@@ -129,6 +130,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
 
       - name: Install Syft
         run: |
@@ -200,16 +205,6 @@ jobs:
               vcpkg-triplet: x64-windows-static,
               build-args: "--vram",
             }
-          - {
-              target: aarch64-pc-windows-msvc,
-              os: windows-11-arm,
-              arch: aarch64,
-              flutter-arch: arm64,
-              vcpkg-triplet: arm64-windows-static,
-              # vram is x86/x64-only (NVENC needs CUDA, Intel MediaSDK needs __rdtsc);
-              # no NV/Intel/AMD hardware exists on Windows-on-ARM, so vram stays disabled here.
-              build-args: "",
-            }
     steps:
       - name: Export GitHub Actions cache environment variables
         if: ${{ !inputs.upload-artifact }}
@@ -224,6 +219,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
 
       - name: Restore bridge files
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -632,6 +631,7 @@ jobs:
 
   # The fallback for the flutter version, we use Sciter for 32bit Windows.
   build-for-windows-sciter:
+    if: false
     name: ${{ matrix.job.target }} (${{ matrix.job.os }})
     needs: [validate-update-metadata-keys]
     runs-on: ${{ matrix.job.os }}
@@ -664,6 +664,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
 
       - name: Install LLVM and Clang
         uses: rustdesk-org/install-llvm-action-32bit@6aa7d9ad3df84dff01cd4596dd0fc880a7f47fce # no release tag; commit 2026-05-26
@@ -858,7 +862,7 @@ jobs:
             ./SignOutput/rustdesk-*.exe
 
   build-rustdesk-ios:
-    if: ${{ inputs.upload-artifact }}
+    if: false
     name: build rustdesk ios ipa
     runs-on: ${{ matrix.job.os }}
     needs: [generate-bridge]
@@ -889,6 +893,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
 
       - name: Install flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -981,6 +989,7 @@ jobs:
 
 
   build-for-macOS:
+    if: false
     name: ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.os }}
     needs: [generate-bridge]
@@ -1019,6 +1028,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
 
       - name: Import the codesign cert
         if: env.MACOS_P12_BASE64 != null
@@ -1292,7 +1305,7 @@ jobs:
   publish-signed-update-metadata:
     needs: [build-for-windows-flutter, build-for-windows-sciter, build-for-macOS]
     runs-on: ubuntu-22.04
-    if: ${{ inputs.upload-artifact && inputs.publish-update-metadata && github.repository == 'rustdesk/rustdesk' }}
+    if: false
     concurrency:
       group: signed-update-${{ inputs.upload-tag }}
       cancel-in-progress: false
@@ -1430,7 +1443,7 @@ jobs:
       - build-for-windows-flutter
       - build-for-windows-sciter
     runs-on: ubuntu-latest
-    if: ${{ inputs.upload-artifact }}
+    if: false
     steps:
       - name: Download artifacts
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -1598,6 +1611,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
 
       - name: Check JNI natives are in ffi.FFI
         # Custom clients rename com.carriez.flutter_hbb; only ffi.FFI keeps its name.
@@ -1902,6 +1919,10 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
+
       - name: Install flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
@@ -2025,6 +2046,7 @@ jobs:
             signed-apk/rustdesk-${{ env.VERSION }}-universal${{ env.suffix }}.apk
 
   build-rustdesk-linux:
+    if: false
     needs: [generate-bridge]
     name: build rustdesk linux ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.on }}
@@ -2074,6 +2096,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
 
       - name: Set Swap Space
         uses: pierotofy/set-swap-space@49819abfb41bd9b44fb781159c033dba90353a7c # v1.0
@@ -2513,7 +2539,7 @@ jobs:
   # the drm backend and libdrmtap, off until allow-drm-capture is on.
   # Built only when uploading (nightly, tags), as build-rustdesk-linux builds aarch64.
   build-rustdesk-linux-riscv64:
-    if: ${{ inputs.upload-artifact }}
+    if: false
     needs: [generate-bridge]
     name: build rustdesk linux riscv64
     runs-on: ubuntu-24.04
@@ -2535,6 +2561,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
@@ -2794,7 +2824,7 @@ jobs:
           path: ${{ env.DEB }}
 
   build-rustdesk-linux-sciter:
-    if: ${{ inputs.upload-artifact }}
+    if: false
     needs: [validate-update-metadata-keys]
     runs-on: ${{ matrix.job.on }}
     name: build-rustdesk-linux-sciter ${{ matrix.job.target }}
@@ -2837,6 +2867,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
 
       - name: Modify vcpkg.json for armv7
         if: matrix.job.vcpkg-triplet == 'arm-linux'
@@ -3064,7 +3098,7 @@ jobs:
     name: Build appimage ${{ matrix.job.target }}
     needs: [build-rustdesk-linux]
     runs-on: ubuntu-22.04
-    if: ${{ inputs.upload-artifact }}
+    if: false
     strategy:
       fail-fast: false
       matrix:
@@ -3077,6 +3111,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
 
       - name: Download Binary
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -3120,7 +3158,7 @@ jobs:
       - build-rustdesk-linux
       - build-rustdesk-linux-sciter
     runs-on: ${{ matrix.job.on }}
-    if: ${{ inputs.upload-artifact }}
+    if: false
     strategy:
       fail-fast: false
       matrix:
@@ -3154,6 +3192,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
 
       - name: Download Binary
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -3218,6 +3260,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Marque CSI
+        shell: bash
+        run: bash csi/marque.sh
 
       - name: Prepare env
         run: |
